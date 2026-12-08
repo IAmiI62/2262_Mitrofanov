@@ -285,3 +285,192 @@ print("Площадь:", r.area())
 определителя матрицы, для сложения и умножения матриц, для умножения матрицы на число.
 
 #### Решенеие
+
+```
+#include <iostream>
+#include <cmath>
+#include <stdexcept>
+#include <algorithm>
+#include <iomanip>
+
+using namespace std;
+
+class matrix {
+private:
+    int n;
+    double** data;
+
+    void clear() {
+        if (data) {
+            for (int i = 0; i < n; ++i)
+                delete[] data[i];
+            delete[] data;
+            data = nullptr;
+        }
+        n = 0;
+    }
+
+public:
+    matrix(int size = 0, double val = 0.0) {
+        if (size < 0) throw invalid_argument("negative size");
+        n = size;
+        if (n == 0) {
+            data = nullptr;
+            return;
+        }
+        data = new double*[n];
+        for (int i = 0; i < n; ++i) {
+            data[i] = new double[n];
+            for (int j = 0; j < n; ++j)
+                data[i][j] = val;
+        }
+    }
+
+    matrix(const matrix& other) {
+        n = other.n;
+        if (n == 0) {
+            data = nullptr;
+            return;
+        }
+        data = new double*[n];
+        for (int i = 0; i < n; ++i) {
+            data[i] = new double[n];
+            for (int j = 0; j < n; ++j)
+                data[i][j] = other.data[i][j];
+        }
+    }
+
+    matrix& operator=(const matrix& other) {
+        if (this == &other) return *this;
+        clear();
+
+        n = other.n;
+        if (n == 0) {
+            data = nullptr;
+            return *this;
+        }
+
+        data = new double*[n];
+        for (int i = 0; i < n; ++i) {
+            data[i] = new double[n];
+            for (int j = 0; j < n; ++j)
+                data[i][j] = other.data[i][j];
+        }
+        return *this;
+    }
+
+    ~matrix() {
+        clear();
+    }
+
+    int size() const { return n; }
+
+    double* operator[](int i) { return data[i]; }
+    const double* operator[](int i) const { return data[i]; }
+
+    matrix operator+(const matrix& other) const {
+        if (n != other.n)
+            throw invalid_argument("size mismatch in operator+");
+
+        matrix res(n);
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+                res.data[i][j] = data[i][j] + other.data[i][j];
+        return res;
+    }
+
+    matrix operator*(const matrix& other) const {
+        if (n != other.n)
+            throw invalid_argument("size mismatch in operator*");
+
+        matrix res(n, 0.0);
+        for (int i = 0; i < n; ++i)
+            for (int k = 0; k < n; ++k)
+                for (int j = 0; j < n; ++j)
+                    res.data[i][j] += data[i][k] * other.data[k][j];
+        return res;
+    }
+
+    matrix operator*(double k) const {
+        matrix res(n);
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+                res.data[i][j] = data[i][j] * k;
+        return res;
+    }
+
+    friend matrix operator*(double k, const matrix& m) {
+        return m * k;
+    }
+
+    double determinant() const {
+        if (n == 0) return 1.0;
+
+        matrix a(*this);
+        double det = 1.0;
+        const double eps = 1e-12;
+
+        for (int col = 0; col < n; ++col) {
+            int pivot = col;
+            for (int row = col + 1; row < n; ++row)
+                if (fabs(a.data[row][col]) > fabs(a.data[pivot][col]))
+                    pivot = row;
+
+            if (fabs(a.data[pivot][col]) < eps)
+                return 0.0;
+
+            if (pivot != col) {
+                swap(a.data[pivot], a.data[col]);
+                det = -det;
+            }
+
+            det *= a.data[col][col];
+
+            for (int row = col + 1; row < n; ++row) {
+                double factor = a.data[row][col] / a.data[col][col];
+                for (int j = col; j < n; ++j)
+                    a.data[row][j] -= factor * a.data[col][j];
+            }
+        }
+        return det;
+    }
+
+    void print() const {
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j)
+                cout << setw(10) << data[i][j] << " ";
+            cout << "\n";
+        }
+    }
+};
+
+int main() {
+    matrix A(2), B(2);
+
+    A[0][0] = 1; A[0][1] = 2;
+    A[1][0] = 3; A[1][1] = 4;
+
+    B[0][0] = 5; B[0][1] = 6;
+    B[1][0] = 7; B[1][1] = 8;
+
+    cout << "A =\n"; A.print();
+    cout << "B =\n"; B.print();
+
+    cout << "\nA + B =\n";
+    (A + B).print();
+
+    cout << "\nA * B =\n";
+    (A * B).print();
+
+    cout << "\nA * 2 =\n";
+    (A * 2).print();
+
+    cout << "\n2 * A =\n";
+    (2.0 * A).print();
+
+    cout << "\ndet(A) = " << A.determinant() << "\n";
+    cout << "det(B) = " << B.determinant() << "\n";
+
+    return 0;
+}
+```
