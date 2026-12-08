@@ -52,6 +52,51 @@
 присваиванием* ```x=y``` *и* ```*x=*y```.
 
 #### Решенеие
+```
+#include <iostream>
+using namespace std;
+
+class box {
+public:
+    double length, width, height;
+
+    box(double l = 0, double w = 0, double h = 0)
+        : length(l), width(w), height(h) {}
+
+    double volume() const {
+        return length * width * height;
+    }
+};
+
+int main() {
+    box a(1, 2, 3);
+    box b(4, 5, 6);
+
+    box* x = &a;
+    box* y = &b;
+
+    cout << "a.volume = " << a.volume() << "\n";
+    cout << "b.volume = " << b.volume() << "\n";
+
+    x = y;
+
+    cout << "x = " << x << ", y = " << y << "\n";
+    cout << "a.volume = " << a.volume() << "\n";
+    cout << "b.volume = " << b.volume() << "\n";
+
+    x = &a;
+    y = &b;
+    *x = *y;
+
+    cout << "x = " << x << ", y = " << y << "\n";
+    cout << "a.volume = " << a.volume() << "\n";
+    cout << "b.volume = " << b.volume() << "\n";
+
+    return 0;
+}
+```
+* x = y копирует только адрес: x начинает указывать на тот же объект, что и y.
+* *x = *y копирует значения полей одного объекта в другой.
 
 ### Задание 6 **(3)**
 
