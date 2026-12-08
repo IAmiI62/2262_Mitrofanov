@@ -191,6 +191,8 @@ int main() {
 
 #### Решенеие
 
+В Python экземпляр хранит собственные атрибуты в словаре __dict__. Методы и общие данные хранятся в классе. Сам класс — тоже объект, созданный метаклассом type.
+
 ### Задание 9 **(2)**
 
 *Добавьте в класс функцию для вычисления площади
@@ -202,6 +204,29 @@ int main() {
 *В отчете опишите особенности объектной модели Python, которые видны из этого примера.*
 
 #### Решенеие
+```
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self):
+        return f"Point({self.x}, {self.y})"
+
+
+class Rectangle:
+    def __init__(self, p1, p2):
+        # p1 — левый верхний угол, p2 — правый нижний
+        self.p1 = p1
+        self.p2 = p2
+
+    def __str__(self):
+        return f"Rectangle({self.p1}, {self.p2})"
+
+
+r = Rectangle(Point(0, 0), Point(3, 4))
+print(r)
+```
 
 ### Задание 10 **(2)**
 
@@ -219,6 +244,38 @@ int main() {
 *Проверьте работу методов до и после изменения типа.*
 
 #### Решенеие
+```
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self):
+        return f"Point({self.x}, {self.y})"
+
+
+class Rectangle:
+    def __init__(self, p1, p2):
+        self.p1 = p1
+        self.p2 = p2
+
+    def __str__(self):
+        return f"Rectangle({self.p1}, {self.p2})"
+
+
+def rectangle_area(self):
+    return abs((self.p2.x - self.p1.x) * (self.p2.y - self.p1.y))
+
+
+# Добавляем метод уже после создания класса
+Rectangle.area = rectangle_area
+
+r = Rectangle(Point(0, 0), Point(3, 4))
+print(r)
+print("Площадь:", r.area())
+```
+
+В Python класс можно изменять во время выполнения: метод можно добавить в класс после его определения. Экземпляры сразу получают доступ к новому методу через класс.
 
 ## Дополнительные задания
 
