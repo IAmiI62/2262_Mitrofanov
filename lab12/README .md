@@ -151,8 +151,6 @@ if __name__ == "__main__":
 
 #### Решение
 
-Файл `task9.py`:
-
 ```python
 from point import Point
 from rectangle import Rectangle
