@@ -214,21 +214,145 @@ int numerator<T>::count = 0;
 
 *Задачу необходимо выполнить с использованием частичной специализации.*
 #### Решение
+```
+#include <iostream>
 
+template <typename T>
+struct comparator {
+    static bool is_equal(const T& a, const T& b) {
+        return a == b;
+    }
+};
 
+template <typename T>
+struct comparator<T*> {
+    static bool is_equal(T* const& a, T* const& b) {
+        if (a == nullptr && b == nullptr) return true;
+        if (a == nullptr || b == nullptr) return false;
+        return *a == *b;
+    }
+};
+
+int main() {
+    int a = 5, b = 5;
+    int* p1 = &a;
+    int* p2 = &b;
+    int* p_null = nullptr;
+
+    std::cout << comparator<int>::is_equal(a, b) << "\n";
+    std::cout << comparator<int*>::is_equal(p1, p2) << "\n";
+    std::cout << comparator<int*>::is_equal(p1, p_null) << "\n";
+    std::cout << comparator<int*>::is_equal(p_null, p_null) << "\n";
+
+    return 0;
+}
+```
 ### Задание 2 **(5)**
 
 *Запишите шаблонный класс* ```triplex``` *(тройка) по аналогии с классом* ```std::pair``` *стандартной библиотеки.*
 #### Решение
+```
+#include <iostream>
 
+template <typename T1, typename T2, typename T3>
+struct triplex {
+    T1 first;
+    T2 second;
+    T3 third;
+
+    triplex() : first(), second(), third() {}
+    triplex(const T1& a, const T2& b, const T3& c)
+        : first(a), second(b), third(c) {}
+};
+
+template <typename T1, typename T2, typename T3>
+triplex<T1, T2, T3> make_triplex(const T1& a, const T2& b, const T3& c) {
+    return triplex<T1, T2, T3>(a, b, c);
+}
+
+int main() {
+    triplex<int, double, char> t1(10, 3.14, 'A');
+    std::cout << t1.first << " " << t1.second << " " << t1.third << "\n";
+
+    auto t2 = make_triplex(1, "hello", true);
+    std::cout << t2.first << " " << t2.second << " " << t2.third << "\n";
+
+    return 0;
+}
+```
 
 ### Задание 3 **(10)**
 
 *Запишите шаблонный класс* ```dictionary<Tkey, Tvalue>``` *(словарь), который в общем случае хранит пары в* ```std::vector<std::pair<key, value>>```.
 
 * *Класс должен содержать методы* ```add(k, v)``` и ```find(k)```.
-#### Решение
 
 * *Добавьте специализацию* ```dictionary<int, Tvalue>``` *(фиксируем первый параметр как int, оставляя Tvalue шаблонным), где для быстрого доступа используется обычный массив или std::vector<Tvalue>> по индексу ключа.*
 
 
+#### Решение
+```
+#include <iostream>
+#include <vector>
+#include <utility>
+#include <string>
+#include <stdexcept>
+
+template <typename Tkey, typename Tvalue>
+class dictionary {
+private:
+    std::vector<std::pair<Tkey, Tvalue>> data;
+
+public:
+    void add(const Tkey& k, const Tvalue& v) {
+        data.push_back(std::make_pair(k, v));
+    }
+
+    Tvalue find(const Tkey& k) const {
+        for (const auto& item : data) {
+            if (item.first == k) {
+                return item.second;
+            }
+        }
+        throw std::out_of_range("Key not found");
+    }
+};
+
+template <typename Tvalue>
+class dictionary<int, Tvalue> {
+private:
+    std::vector<Tvalue> data;
+
+public:
+    void add(int k, const Tvalue& v) {
+        if (k < 0) {
+            throw std::out_of_range("Negative index");
+        }
+        if (k >= static_cast<int>(data.size())) {
+            data.resize(k + 1);
+        }
+        data[k] = v;
+    }
+
+    Tvalue find(int k) const {
+        if (k < 0 || k >= static_cast<int>(data.size())) {
+            throw std::out_of_range("Key not found");
+        }
+        return data[k];
+    }
+};
+
+int main() {
+    dictionary<std::string, int> dict1;
+    dict1.add("apple", 10);
+    dict1.add("banana", 20);
+    std::cout << "banana: " << dict1.find("banana") << "\n";
+
+    dictionary<int, std::string> dict2;
+    dict2.add(0, "zero");
+    dict2.add(5, "five");
+    std::cout << "5: " << dict2.find(5) << "\n";
+
+    return 0;
+}
+```
